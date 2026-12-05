@@ -56,6 +56,7 @@ Außerdem:
   ```
 
 - **Copyright-Jahr:** ersetzt das erste Jahr nach `©` in einem Absatz `.stuv-copyright` durch das aktuelle; ohne Plugin bleibt das gespeicherte. `tools/test_content.py` verlangt die Klasse. Der WP-Optimize-Cache zeigt das alte Jahr, bis er abläuft.
+- **E-Mail-Adressen:** kodiert jede Adresse, die ein `mailto:`-Link im Seiteninhalt nutzt, mit `antispambot()` als HTML-Entities, im Link und im sichtbaren Text (`the_content`, Template-Parts nicht). In `data/` bleibt sie Klartext; ohne Plugin wird sie im Klartext ausgeliefert. Eine Adresse ohne Link bleibt unverändert.
 
 ## `stuv-dsgvo`
 

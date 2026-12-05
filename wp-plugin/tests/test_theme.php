@@ -1,6 +1,6 @@
 <?php
 /**
- * Tests for the copyright-year filter. Run: php wp-plugin/tests/test_theme.php
+ * Tests for the copyright-year and mail-address filters. Run: php wp-plugin/tests/test_theme.php
  * The WordPress functions are stubbed and the registered filter is captured.
  */
 require __DIR__ . '/harness.php';
@@ -13,6 +13,7 @@ function add_filter(string $hook, callable $cb, int $priority = 10, int $args = 
     $filters[$hook] = $cb;
 }
 function wp_date(string $format): string { return '2031'; }
+function antispambot(string $email): string { return "[$email]"; }
 
 require __DIR__ . '/../stuv-theme/stuv-theme.php';
 
@@ -40,3 +41,17 @@ check('other paragraphs are untouched',
 check('paragraph without className is untouched',
     $render('<p>© 2026 StuV</p>', ['attrs' => []]),
     '<p>© 2026 StuV</p>');
+
+// --- stuv_theme_hide_emails ------------------------------------------------
+check('encodes a linked address in the href and the link text',
+    stuv_theme_hide_emails('<a href="mailto:vorsitz@stuv-heidenheim.de">vorsitz@stuv-heidenheim.de</a>'),
+    '<a href="mailto:[vorsitz@stuv-heidenheim.de]">[vorsitz@stuv-heidenheim.de]</a>');
+
+check('keeps a query string out of the address',
+    stuv_theme_hide_emails('<a href="mailto:a@b.de?subject=Hi">Mail</a>'),
+    '<a href="mailto:[a@b.de]?subject=Hi">Mail</a>');
+
+check('no mailto: link means no change',
+    stuv_theme_hide_emails('<p>a@b.de, logo@2x.png</p>'), '<p>a@b.de, logo@2x.png</p>');
+
+check('the filter runs on the_content', $filters['the_content'], 'stuv_theme_hide_emails');

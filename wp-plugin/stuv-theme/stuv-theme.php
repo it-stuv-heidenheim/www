@@ -1,8 +1,8 @@
 <?php
 /**
  * Plugin Name: StuV Theme Toggle
- * Description: Schaltet den Dark Mode der Website um (Button in der Kopfzeile) und merkt sich die Wahl im Browser. Außerdem liefert es das Apple-Touch-Icon mit weißem Hintergrund aus und hält die Jahreszahl im Copyright der Fußzeile aktuell. ACHTUNG: Wird dieses Plugin deaktiviert, verschwindet der Umschalt-Button, die Seite zeigt immer das helle Design und das Icon auf dem iOS-Home-Bildschirm bekommt einen schwarzen Hintergrund. Quellcode: im Repository dieser Website (Verzeichnis wp-plugin/)
- * Version: 1.6.0
+ * Description: Schaltet den Dark Mode der Website um (Button in der Kopfzeile) und merkt sich die Wahl im Browser. Außerdem liefert es das Apple-Touch-Icon mit weißem Hintergrund aus und hält die Jahreszahl im Copyright der Fußzeile aktuell. Verlinkte E-Mail-Adressen gibt es kodiert aus, damit einfache Crawler sie nicht finden. ACHTUNG: Wird dieses Plugin deaktiviert, verschwindet der Umschalt-Button, die Seite zeigt immer das helle Design und das Icon auf dem iOS-Home-Bildschirm bekommt einen schwarzen Hintergrund. Quellcode: im Repository dieser Website (Verzeichnis wp-plugin/)
+ * Version: 1.7.0
  * Requires PHP: 8.0
  * Author: StuV DHBW Heidenheim
  */
@@ -11,7 +11,7 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-define('STUV_THEME_VERSION', '1.6.0');
+define('STUV_THEME_VERSION', '1.7.0');
 
 /**
  * Inline in <head> so .dark is set before first paint (no white flash). The click handler is
@@ -133,3 +133,21 @@ add_filter('render_block_core/paragraph', function (string $content, array $bloc
     }
     return stuv_theme_copyright_year($content, wp_date('Y'));
 }, 10, 2);
+
+/**
+ * Encodes every address a mailto: link in the content uses, in the link and wherever else it
+ * appears, so data/ stays plain and harvesters that read only plain text miss it. An address
+ * without a mailto: link stays as it is.
+ */
+function stuv_theme_hide_emails(string $html): string {
+    if (!preg_match_all('/mailto:([^"\'?\s>]+@[^"\'?\s>]+)/i', $html, $m)) {
+        return $html;
+    }
+    $pairs = [];
+    foreach ($m[1] as $address) {
+        $pairs[$address] = antispambot($address);
+    }
+    return strtr($html, $pairs);
+}
+
+add_filter('the_content', 'stuv_theme_hide_emails', 20);
