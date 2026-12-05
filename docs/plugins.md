@@ -2,12 +2,12 @@
 
 `wp-plugin/` ist die Quelle; Änderungen auf dem Server gehen beim nächsten Upload verloren. Fällt ein Plugin aus, fehlt nur seine Funktion, ohne toten Button oder Fehlermeldung.
 
-| Plugin        | Zweck                         | Ohne Plugin                                   |
-| ------------- | ----------------------------- | --------------------------------------------- |
-| `stuv-mensa`  | Live-Speiseplan               | Speiseplan fehlt auf Studentenleben           |
-| `stuv-events` | Nächste Termine als Liste     | Hinweis auf den Kalender                      |
-| `stuv-theme`  | Dark-Mode-Umschalter          | immer hell, kein Schalter                     |
-| `stuv-dsgvo`  | Kalender lädt erst nach Klick | kein Kalender, stattdessen ein Link zu Google |
+| Plugin        | Zweck                                | Ohne Plugin                                     |
+| ------------- | ------------------------------------ | ----------------------------------------------- |
+| `stuv-mensa`  | Live-Speiseplan                      | Speiseplan fehlt auf Studentenleben             |
+| `stuv-events` | Nächste Termine als Liste            | Hinweis auf den Kalender                        |
+| `stuv-site`   | Dark-Mode-Umschalter, Mail-Kodierung | immer hell, kein Schalter, Adressen im Klartext |
+| `stuv-dsgvo`  | Kalender lädt erst nach Klick        | kein Kalender, stattdessen ein Link zu Google   |
 
 JavaScript gehört in ein Plugin, nie in Block-HTML: `<script>` übersteht den REST-Schreibvorgang nur dank `unfiltered_html` und verschwände bei jeder Härtung kommentarlos. Normale Plugins statt `mu-plugins`, weil es keinen Shell-Zugang gibt.
 
@@ -35,13 +35,13 @@ Startseite (4 Termine) und Events-Seite (8) zeigen die nächsten Termine aus dem
 
 Markup: `<div data-stuv-events data-stuv-events-limit="4">` mit sichtbarem `.stuv-events-fallback`, in `data/sections/02-was-wir-bieten.html` und `data/pages/events/02-upcoming.html`; Styles `.stuv-event*`.
 
-## `stuv-theme`
+## `stuv-site`
 
 Ein Inline-Skript im `<head>` setzt `.dark` auf `<html>` (aus `localStorage['stuv-theme']`, sonst `prefers-color-scheme`), bevor die Seite erscheint. Der Schalter ist ein `<details>`-Menü (Hell, Dunkel, System): Das Icon zeigt das sichtbare Thema, ein Haken den Modus; Escape und Klick außerhalb schließen es. `.stuv-theme-ready` macht den Schalter erst sichtbar.
 
 | Teil   | Ort                                          | Deploy          |
 | ------ | -------------------------------------------- | --------------- |
-| Logik  | `wp-plugin/stuv-theme/stuv-theme.php`        | ZIP             |
+| Logik  | `wp-plugin/stuv-site/stuv-site.php`          | ZIP             |
 | Styles | `:root.dark` in `data/styles/component.css`  | `global-styles` |
 | Markup | `wp:html`-Block in `data/header_blocks.html` | `header`        |
 
@@ -56,6 +56,7 @@ Außerdem:
   ```
 
 - **Copyright-Jahr:** ersetzt das erste Jahr nach `©` in einem Absatz `.stuv-copyright` durch das aktuelle; ohne Plugin bleibt das gespeicherte. `tools/test_content.py` verlangt die Klasse. Der WP-Optimize-Cache zeigt das alte Jahr, bis er abläuft.
+- **E-Mail-Adressen:** schreibt jede Adresse in einem gerenderten Block (`render_block`, also auch Kopf und Fuß) als HTML-Entities, im Link wie im Text. In `data/` bleibt sie Klartext; ohne Plugin wird sie im Klartext ausgeliefert. Eine Adresse in einem `<script>` oder `<style>` in Block-HTML ginge dabei kaputt; die gibt es nicht und soll es nicht geben (siehe oben).
 
 ## `stuv-dsgvo`
 
