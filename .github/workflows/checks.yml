@@ -31,7 +31,7 @@ jobs:
         run: |
           php wp-plugin/tests/test_normalize.php
           php wp-plugin/tests/test_cache.php
-          php wp-plugin/tests/test_theme.php
+          php wp-plugin/tests/test_site.php
           php wp-plugin/tests/test_ics.php
           TZ=America/Los_Angeles node --test 'wp-plugin/tests/*.test.js'
 

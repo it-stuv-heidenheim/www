@@ -215,7 +215,7 @@ class TestPages(unittest.TestCase):
         self.assertEqual(numbers & CRISIS_NUMBERS, CRISIS_NUMBERS)
 
     def test_copyright_year_is_kept_current(self):
-        # stuv-theme replaces the year inside .stuv-copyright on every render.
+        # stuv-site replaces the year inside .stuv-copyright on every render.
         for f in FILES:
             for el in sc.Doc(f.read_text()).elements:
                 if el.tag == "p" and re.search(r"©\s*20\d\d", el.text):

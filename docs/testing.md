@@ -49,14 +49,14 @@ cd -
 
 php wp-plugin/tests/test_normalize.php
 php wp-plugin/tests/test_cache.php
-php wp-plugin/tests/test_theme.php
+php wp-plugin/tests/test_site.php
 php wp-plugin/tests/test_ics.php
 TZ=America/Los_Angeles node --test 'wp-plugin/tests/*.test.js'
 ```
 
 Die fremde Zeitzone ist Absicht: Der Berliner Tag muss überall stimmen. Die JSON-Fixtures in `wp-plugin/tests/fixtures/` sind Mitschnitte von `api.dhbw.app` und bleiben Byte für Byte (`.prettierignore`); `events.ics` ist von Hand geschrieben (der echte Kalender enthält persönliche Daten), ein Termin je Fall.
 
-`stuv-theme` und `stuv-dsgvo` sind sonst Browser-Code. `stuv-dsgvo` von Hand prüfen, mit Plugin, ohne Plugin und ohne JavaScript: nie ein leerer Kasten, beim Seitenaufbau keine Anfrage an `calendar.google.com` (Netzwerk-Tab). Dann: laden, neu laden (lädt direkt), „Nicht mehr automatisch laden“, neu laden (Platzhalter, keine Anfrage). Im privaten Fenster mit blockiertem Speicher: jedes Mal fragen, keine Exception.
+`stuv-site` und `stuv-dsgvo` sind sonst Browser-Code. `stuv-dsgvo` von Hand prüfen, mit Plugin, ohne Plugin und ohne JavaScript: nie ein leerer Kasten, beim Seitenaufbau keine Anfrage an `calendar.google.com` (Netzwerk-Tab). Dann: laden, neu laden (lädt direkt), „Nicht mehr automatisch laden“, neu laden (Platzhalter, keine Anfrage). Im privaten Fenster mit blockiertem Speicher: jedes Mal fragen, keine Exception.
 
 ## Nach dem Deploy
 

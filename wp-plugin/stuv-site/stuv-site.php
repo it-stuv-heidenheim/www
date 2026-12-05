@@ -1,7 +1,7 @@
 <?php
 /**
- * Plugin Name: StuV Theme Toggle
- * Description: Schaltet den Dark Mode der Website um (Button in der Kopfzeile) und merkt sich die Wahl im Browser. Außerdem liefert es das Apple-Touch-Icon mit weißem Hintergrund aus und hält die Jahreszahl im Copyright der Fußzeile aktuell. Verlinkte E-Mail-Adressen gibt es kodiert aus, damit einfache Crawler sie nicht finden. ACHTUNG: Wird dieses Plugin deaktiviert, verschwindet der Umschalt-Button, die Seite zeigt immer das helle Design und das Icon auf dem iOS-Home-Bildschirm bekommt einen schwarzen Hintergrund. Quellcode: im Repository dieser Website (Verzeichnis wp-plugin/)
+ * Plugin Name: StuV Website
+ * Description: Seitenweite Funktionen der StuV-Website. Schaltet den Dark Mode der Website um (Button in der Kopfzeile) und merkt sich die Wahl im Browser. Außerdem liefert es das Apple-Touch-Icon mit weißem Hintergrund aus und hält die Jahreszahl im Copyright der Fußzeile aktuell. E-Mail-Adressen gibt es kodiert aus, damit einfache Crawler sie nicht finden. ACHTUNG: Wird dieses Plugin deaktiviert, verschwindet der Umschalt-Button, die Seite zeigt immer das helle Design, E-Mail-Adressen stehen im Klartext im Quelltext und das Icon auf dem iOS-Home-Bildschirm bekommt einen schwarzen Hintergrund. Quellcode: im Repository dieser Website (Verzeichnis wp-plugin/)
  * Version: 1.7.0
  * Requires PHP: 8.0
  * Author: StuV DHBW Heidenheim
@@ -11,7 +11,7 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-define('STUV_THEME_VERSION', '1.7.0');
+define('STUV_SITE_VERSION', '1.7.0');
 
 /**
  * Inline in <head> so .dark is set before first paint (no white flash). The click handler is
@@ -95,7 +95,7 @@ JS;
 
 /** A src-less handle only carries the inline script, printed in <head>. */
 add_action('wp_enqueue_scripts', function (): void {
-    wp_register_script('stuv-theme', false, [], STUV_THEME_VERSION, false);
+    wp_register_script('stuv-theme', false, [], STUV_SITE_VERSION, false);
     wp_enqueue_script('stuv-theme');
     wp_add_inline_script('stuv-theme', stuv_theme_script());
 });
@@ -122,7 +122,7 @@ add_filter('site_icon_meta_tags', function (array $tags): array {
  * Keeps the footer's © year current; the stored year is the fallback without the plugin. Only
  * inside .stuv-copyright (tools/test_content.py enforces that).
  */
-function stuv_theme_copyright_year(string $html, string $year): string {
+function stuv_site_copyright_year(string $html, string $year): string {
     return preg_replace('/©\s*\K\d{4}/u', $year, $html, 1) ?? $html;
 }
 
@@ -131,23 +131,23 @@ add_filter('render_block_core/paragraph', function (string $content, array $bloc
     if (!in_array('stuv-copyright', $classes, true)) {
         return $content;
     }
-    return stuv_theme_copyright_year($content, wp_date('Y'));
+    return stuv_site_copyright_year($content, wp_date('Y'));
 }, 10, 2);
 
 /**
- * Encodes every address a mailto: link in the content uses, in the link and wherever else it
- * appears, so data/ stays plain and harvesters that read only plain text miss it. An address
- * without a mailto: link stays as it is.
+ * Writes every mail address in a rendered block as numeric entities, so data/ stays plain and
+ * harvesters that read only plain text miss it. render_block also covers header and footer; an
+ * encoded address has no plain @ left, so the enclosing blocks pass it through unchanged.
  */
-function stuv_theme_hide_emails(string $html): string {
-    if (!preg_match_all('/mailto:([^"\'?\s>]+@[^"\'?\s>]+)/i', $html, $m)) {
+function stuv_site_hide_emails(string $html): string {
+    if (!str_contains($html, '@')) {
         return $html;
     }
-    $pairs = [];
-    foreach ($m[1] as $address) {
-        $pairs[$address] = antispambot($address);
-    }
-    return strtr($html, $pairs);
+    return preg_replace_callback(
+        '/[\w.+-]+@[\w-]+(?:\.[\w-]+)+/',
+        fn (array $m): string => implode('', array_map(fn (string $c): string => '&#' . ord($c) . ';', str_split($m[0]))),
+        $html
+    ) ?? $html;
 }
 
-add_filter('the_content', 'stuv_theme_hide_emails', 20);
+add_filter('render_block', 'stuv_site_hide_emails');
